@@ -36,6 +36,7 @@ import org.compiere.model.MInvoice;
 import org.compiere.model.MOrder;
 import org.compiere.model.MOrderLine;
 import org.compiere.model.MProduct;
+import org.compiere.model.MUser;
 import org.compiere.model.PO;
 import org.compiere.model.POInfo;
 import org.compiere.process.DocAction;
@@ -64,8 +65,10 @@ public class PODefaultsProviderTest extends AbstractTestCase {
 		order.saveEx();
 
 		int contextSalesRep = Env.getContextAsInt(Env.getCtx(), Env.SALESREP_ID);
-		if (contextSalesRep > 0)
+		if (MUser.isSalesRep(contextSalesRep))
 			assertEquals(contextSalesRep, order.getSalesRep_ID());
+		else
+			assertEquals(0, order.getSalesRep_ID());
 		assertTrue(Core.getPODefaults(MOrder.Table_Name).get(order, MOrder.COLUMNNAME_SalesRep_ID).isUseFallback());
 	}
 

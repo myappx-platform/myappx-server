@@ -1192,12 +1192,15 @@ public class MInvoice extends X_C_Invoice implements DocAction, IDocsPostProcess
 				setC_Currency_ID(Env.getContextAsInt(getCtx(), Env.C_CURRENCY_ID));
 		}
 
-		//	Set Sales Rep from provider or environment context
+		//	Set Sales Rep from provider or environment context.
+		//	Only a user whose partner is a sales rep (AD_User - SalesRep lookup).
+		//	Login copies #SalesRep_ID from the current user, so SuperUser would otherwise
+		//	be stored and the window search editor clears it on open, marking the record changed.
 		if (getSalesRep_ID() == 0)
 		{
 			DefaultValue<Integer> salesRep = defaults.get(this, COLUMNNAME_SalesRep_ID);
 			Integer ii = salesRep.resolve(() -> Env.getContextAsInt(getCtx(), Env.SALESREP_ID));
-			if (ii != null && ii > 0)
+			if (ii != null && ii > 0 && MUser.isSalesRep(ii.intValue()))
 				setSalesRep_ID (ii);
 		}
 
