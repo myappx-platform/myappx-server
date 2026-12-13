@@ -372,6 +372,7 @@ public abstract class WEditor implements EventListener<Event>, PropertyChangeLis
         		}
         	}
         }
+        stampInstanceName();
     }
 
     /**
@@ -422,6 +423,33 @@ public abstract class WEditor implements EventListener<Event>, PropertyChangeLis
     {
     	String cleanColumnName = cleanColumnName(columnName);
     	this.columnName = cleanColumnName;
+    	stampInstanceName();
+    }
+
+    /**
+     * Put the column name on the component when nothing else has named it.
+     * <p>
+     * A window field already carries {@code TableName0ColumnName}, set before {@link #init()}.
+     * A form parameter is built without a grid field, so its column name stayed on this editor
+     * and the component had no instance name. A recording then could not tell the organization
+     * dropdown from the movement-type dropdown, and dropped both. An existing name is left as
+     * it is, so a later {@link #setColumnName(String)} does not rename a window field.
+     * <p>
+     * {@code Date}, {@code Time} and {@code Datetime} are what an editor stores when it has no
+     * column of its own. Stamping those would make every such box the same control, so two date
+     * fields on one form would be recorded as one slot. {@code DateFrom} and {@code AD_Org_ID}
+     * are real column names and are stamped.
+     */
+    private void stampInstanceName()
+    {
+    	if (component == null || columnName == null || columnName.isBlank())
+    		return;
+    	if ("Date".equals(columnName) || "Time".equals(columnName) || "Datetime".equals(columnName))
+    		return;
+    	String existing = component.getClientAttribute(AdempiereWebUI.WIDGET_INSTANCE_NAME);
+    	if (existing != null && !existing.isBlank())
+    		return;
+    	component.setClientAttribute(AdempiereWebUI.WIDGET_INSTANCE_NAME, columnName);
     }
 
     /**
